@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Assumed Data Models:
+    // Collection: drivers
+    // Document ID: DRV-XXXX
+    // Fields:
+    //   - name: string (required) - Driver's name
+    //   - busNumber: string (required) - Associated bus number (e.g., "Bus 01")
+    //   - pin: string (required) - 4-digit login PIN
+    //   - passcode: string (required) - Duplicate of pin
+    //   - active: boolean (required) - Whether the driver account is active (Admin created)
+    //   - status: string (optional) - 'online', 'offline', 'onTrip'
+    //   - lastLogin: timestamp (optional) - Last time driver logged in
+    match /drivers/{driverId} {
+      // TEMPORARY: Allows any app to read AND write driver data. HARDRN THIS LATER!
+      // This is needed for login to update driver status fields like 'status' or 'lastLogin'.
+      allow read, write: if true; 
+    }
+
+    // Collection: student_alerts
+    // Document ID: auto-ID
+    // Fields: message: string, timestamp: timestamp, active: boolean
+    // Allow Driver App to create and update their live shuttle location
+    // Allow Student App and Admin Web to read the live locations
+    match /shuttles/{shuttleId} {
+      allow read, write: if true; 
+    }
+  }
+}

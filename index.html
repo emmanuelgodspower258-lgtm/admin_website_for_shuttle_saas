@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aster Admin</title>
+    <meta
+      name="description"
+      content="Aster Admin dashboard for fleet operations, trips, and driver activity."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <style>
+      /* Automatic Dark Mode based on device settings */
+      @media (prefers-color-scheme: dark) {
+        body, .app-shell, .overlay { background-color: #0f172a !important; background-image: none !important; color: #f8fafc !important; }
+        body::before, body::after { display: none !important; }
+        .sidebar, .panel, .stat-card, .order-modal, .topbar, #driverModal { background-color: #1e293b !important; background-image: none !important; border-color: #334155 !important; }
+        h1, h2, h3, h4, h5, th, td, label { color: #f8fafc !important; }
+        p, span, .eyebrow { color: #94a3b8 !important; }
+        input, select { background-color: #0f172a !important; color: #f8fafc !important; border-color: #334155 !important; }
+        table th, table td { border-bottom-color: #1e293b !important; }
+        thead { background-color: #0f172a !important; }
+        tbody tr:hover { background-color: #334155 !important; }
+        tbody tr:not(:last-child) { border-bottom-color: #334155 !important; }
+        .table-wrap { border-color: #334155 !important; }
+        .solid-btn { background-color: #38bdf8 !important; background-image: none !important; color: #0f172a !important; }
+        .soft-btn, .ghost-btn { background-color: #334155 !important; color: #f8fafc !important; border-color: #475569 !important; }
+        .alert-list li { background-color: #0f172a !important; border-color: #334155 !important; }
+        .nav-list a:hover, .nav-list a:focus-visible { background-color: #334155 !important; color: #f8fafc !important; }
+        .nav-list a.active { background-color: #38bdf8 !important; color: #0f172a !important; }
+        /* Status Badges for Dark Mode */
+        .badge--waiting { background: #334155 !important; color: #cbd5e1 !important; }
+        .badge--started { background: #064e3b !important; color: #4ade80 !important; }
+        .badge--arrived { background: #78350f !important; color: #fb923c !important; }
+        .badge--completed { background: #1e3a8a !important; color: #60a5fa !important; }
+        .brand-mark { background: linear-gradient(140deg, #38bdf8 0%, #3b82f6 100%) !important; }
+      }
+      /* Fix overlapping cards by adding flex gap */
+      .page-section { display: none; flex-direction: column; gap: 1rem; }
+      .page-section.active { display: flex; }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <div class="brand-mark">A</div>
+          <div>
+            <h1>Aster Admin</h1>
+            <p>Fleet Console</p>
+          </div>
+        </div>
+
+        <nav aria-label="Primary">
+          <ul class="nav-list">
+            <li><a class="active" href="#" data-nav-link="overview">Overview</a></li>
+            <li><a href="#" data-nav-link="drivers">Drivers</a></li>
+          </ul>
+        </nav>
+
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <button
+            type="button"
+            class="mobile-nav-toggle"
+            id="mobileNavToggle"
+            aria-label="Toggle menu"
+            aria-controls="sidebar"
+            aria-expanded="false"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+
+          <div>
+            <p class="eyebrow">Welcome back</p>
+            <h2>Daily Control Center</h2>
+          </div>
+
+          <div class="topbar-meta">
+            <p id="todayLabel"></p>
+            <button type="button" class="soft-btn" id="syncButton">Sync Data</button>
+          </div>
+        </header>
+
+        <!-- OVERVIEW PAGE -->
+        <div id="page-overview" class="page-section active">
+        <section class="stats-grid" aria-label="Key metrics">
+          <article class="stat-card">
+            <h3>Active Shuttles</h3>
+            <p id="revenueValue">0</p>
+            <span id="revenueTrend">+0% this week</span>
+          </article>
+
+          <article class="stat-card">
+            <h3>Total Trips</h3>
+            <p id="openOrdersValue">0</p>
+            <span id="openOrdersTrend">0 requiring attention</span>
+          </article>
+
+          <article class="stat-card">
+            <h3>Completion Rate</h3>
+            <p id="completionRateValue">0%</p>
+            <span id="completionRateTrend">On-time delivery</span>
+          </article>
+
+          <article class="stat-card">
+            <h3>Total Passengers</h3>
+            <p id="avgOrderValue">0</p>
+            <span id="avgOrderTrend">Per order value</span>
+          </article>
+        </section>
+
+        <section class="panel-grid">
+          <article class="panel chart-panel">
+            <div class="panel-head">
+              <h3>Passenger Flow</h3>
+              <p>Live passenger counts per active shuttle</p>
+            </div>
+            <canvas id="revenueChart" width="760" height="280" aria-label="Revenue chart"></canvas>
+          </article>
+
+          <article class="panel notifications-panel">
+            <div class="panel-head">
+              <h3>Alerts</h3>
+              <p>Live system updates</p>
+            </div>
+            <ul id="alertList" class="alert-list"></ul>
+          </article>
+        </section>
+          
+          <section class="panel-grid lower-grid">
+            <article class="panel alert-broadcast-panel">
+              <div class="panel-head">
+                <h3>Student Alerts</h3>
+                <p>Broadcast alerts directly to the Student App</p>
+              </div>
+              <form id="broadcastForm" class="task-form">
+                <input
+                  type="text"
+                  id="broadcastInput"
+                  placeholder="e.g. Bus 01 is delayed by 10 mins"
+                  maxlength="120"
+                  required
+                />
+                <button type="submit" class="solid-btn">Send</button>
+              </form>
+            </article>
+
+            <article class="panel event-broadcast-panel">
+              <div class="panel-head">
+                <h3>📅 Campus Events</h3>
+                <p>Publish events to the Student App</p>
+              </div>
+              <form id="eventForm" style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">
+                <input type="text" id="eventTitle" placeholder="Event Title (e.g. Midterm Exams)" required style="padding: 10px; border-radius: 6px; border: 1px solid var(--border, #ccc); background: transparent; color: inherit; font-family: inherit;" />
+                <input type="text" id="eventDate" placeholder="Date/Time (e.g. May 15 - May 19)" required style="padding: 10px; border-radius: 6px; border: 1px solid var(--border, #ccc); background: transparent; color: inherit; font-family: inherit;" />
+                <textarea id="eventDesc" placeholder="Event Description (Optional)" rows="2" style="padding: 10px; border-radius: 6px; border: 1px solid var(--border, #ccc); background: transparent; color: inherit; resize: none; font-family: inherit;"></textarea>
+                <button type="submit" class="solid-btn">Publish Event</button>
+              </form>
+            </article>
+          </section>
+        </div>
+
+        <!-- DRIVERS PAGE -->
+        <div id="page-drivers" class="page-section">
+          <section class="panel-grid">
+            <article class="panel orders-panel">
+              <div class="panel-head spaced">
+                <div>
+                  <h3>Manage Drivers</h3>
+                  <p>Active driver accounts</p>
+                </div>
+                <button type="button" class="solid-btn" id="openDriverModal">New Driver</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Driver ID</th>
+                      <th scope="col">Name</th>
+                      <th scope="col">Bus Number</th>
+                      <th scope="col">PIN</th>
+                      <th scope="col">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="driversTableBody"></tbody>
+                </table>
+              </div>
+            </article>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div class="overlay" id="overlay" hidden></div>
+
+    <dialog id="driverModal" class="order-modal">
+      <form id="driverForm" method="dialog">
+        <header>
+          <h3>Register New Driver</h3>
+          <p>Create a new driver account for the fleet.</p>
+        </header>
+
+        <label>
+          <span>Driver Name</span>
+          <input type="text" id="driverName" required maxlength="60" placeholder="e.g. Jane Doe" />
+        </label>
+
+        <label>
+          <span>Bus Number</span>
+          <input type="text" id="driverBus" required maxlength="20" placeholder="e.g. Bus 02" />
+        </label>
+
+        <label>
+          <span>4-Digit Login PIN</span>
+          <input type="text" pattern="\d{4}" id="driverPin" required maxlength="4" placeholder="e.g. 1234" title="Must be a 4-digit number" />
+        </label>
+
+        <footer>
+          <button type="button" class="soft-btn" id="closeDriverModal">Cancel</button>
+          <button type="submit" class="solid-btn">Save Driver</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

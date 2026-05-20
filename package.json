@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "@react-native-firebase/messaging": "^24.0.0",
+    "firebase": "^12.12.1"
+  }
+}
